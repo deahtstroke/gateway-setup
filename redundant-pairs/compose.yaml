@@ -1,0 +1,146 @@
+services:
+  # Default user is 'postgres'
+  postgres:
+    image: postgres:latest
+    ports:
+      - "5432:5432"
+    networks:
+      - ignition_network
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-U postgres -d test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s 
+
+  # Default user is 'root'
+  mysql:
+    image: mysql:latest
+    ports:
+      - "3306:3306"
+    networks:
+      - ignition_network
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: test
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -u root -p\"$$MYSQL_ROOT_PASSWORD\" -e 'SELECT 1;' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Default user is 'sa'
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Strong(!)Password123"
+    networks:
+      - ignition_network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P\"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      timeout: 5s
+      interval: 10s
+      retries: 5
+      start_period: 10s 
+
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    ports:
+      - "1883:1883"
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: mosquitto-volume
+        target: /mosquitto/data
+
+  master:
+    # Default to 8.1 if IGNITION_VERSION is not specified
+    image: inductiveautomation/ignition:${IGNITION_VERSION:-8.1}
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043"]
+    ports:
+      - "9043:9043"
+      - "9088:8088"
+      - "62543:62541"
+    user: root
+    # This will bite me in the ass one day
+    cap_add:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+        restart: false
+      mssql:
+        condition: service_healthy
+        restart: false
+      mysql:
+        condition: service_healthy
+        restart: false
+    environment:
+      GATEWAY_ADMIN_USERNAME: admin
+      GATEWAY_ADMIN_PASSWORD: password
+      IGNITION_EDITION: standard
+      DISABLE_QUICKSTART: true
+      ACCEPT_IGNITION_EULA: "Y"
+      TZ: America/Los_Angeles
+      ACCEPT_EULA: "Y"
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: gateway-volume-1 # Need to put it back to gateway-volume
+        target: /usr/local/bin/ignition/data
+
+  backup:
+    # Default to 8.1 if IGNITION_VERSION is not specified
+    image: inductiveautomation/ignition:${IGNITION_VERSION:-8.1}
+    command: ["-a", "localhost", "-h", "9089", "-s", "9043"]
+    ports:
+      - "9044:9043"
+      - "9089:8088"
+      - "62544:62541"
+    user: root
+    # This will bite me in the ass one day
+    cap_add:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+        restart: false
+      mssql:
+        condition: service_healthy
+        restart: false
+      mysql:
+        condition: service_healthy
+        restart: false
+    environment:
+      GATEWAY_ADMIN_USERNAME: admin
+      GATEWAY_ADMIN_PASSWORD: password
+      IGNITION_EDITION: standard
+      DISABLE_QUICKSTART: true
+      ACCEPT_IGNITION_EULA: "Y"
+      TZ: America/Los_Angeles
+      ACCEPT_EULA: "Y"
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: gateway-volume-2 # Need to put it back to gateway-volume
+        target: /usr/local/bin/ignition/data
+
+networks:
+  ignition_network:
+    attachable: true
+    driver: bridge
+
+volumes:
+  gateway-volume-1:
+  gateway-volume-2:
+  mosquitto-volume:

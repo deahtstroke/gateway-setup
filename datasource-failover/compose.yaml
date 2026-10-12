@@ -1,0 +1,70 @@
+services:
+  # Default user is 'postgres'
+  postgres-1:
+    image: postgres:latest
+    ports:
+      - "5432:5432"
+    networks:
+      - ignition_network
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-U postgres -d test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s 
+
+  postgres-2:
+    image: postgres:latest
+    ports:
+      - "5433:5432"
+    networks:
+      - ignition_network
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-U postgres -d test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s 
+
+  gateway:
+    # Default to 8.1 if IGNITION_VERSION is not specified
+    image: inductiveautomation/ignition:${IGNITION_VERSION:-8.1}
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043"]
+    ports:
+      - "9043:9043"
+      - "9088:8088"
+    user: root
+    cap_add:
+      - ALL
+    depends_on:
+      postgres-1:
+        condition: service_healthy
+        restart: false
+      postgres-2:
+        condition: service_healthy
+        restart: false
+    environment:
+      GATEWAY_ADMIN_USERNAME: admin
+      GATEWAY_ADMIN_PASSWORD: password
+      IGNITION_EDITION: standard
+      ACCEPT_EULA: "Y"
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: gateway-volume # Need to put it back to gateway-volume
+        target: /usr/local/bin/ignition/data
+
+networks:
+  ignition_network:
+    attachable: true
+    driver: bridge
+
+volumes:
+  gateway-volume:
