@@ -1,0 +1,45 @@
+services:
+  controller:
+    build:
+      context: .
+      args:
+        - IGNITION_VERSION=8.3.9 # Controller using 8.3.9
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "controller"]
+    ports:
+      - "9043:8043"
+      - "9088:8088"
+      - "62543:62541"
+    environment:
+      EAM_SETUP_INSTALLSELECTION: Controller
+      GATEWAY_NETWORK_1_HOST: agent 
+      GATEWAY_NETWORK_1_PORT: 8088
+      GATEWAY_NETWORK_1_ENABLESSL: false 
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: controller-volume
+        target: /usr/local/bin/ignition/data
+  agent:
+    build:
+      context: .
+      args:
+        - IGNITION_VERSION=8.1.54 # Agent using version 8.1.54
+    command: ["-a", "localhost", "-h", "9089", "-s", "9044", "-n", "agent"]
+    ports:
+      - "9044:8043"
+      - "9089:8088"
+      - "62544:62541"
+    environment:
+      EAM_SETUP_INSTALLSELECTION: Agent
+      EAM_AGENT_CONTROLLERSERVERNAME: controller
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: Agent-volume
+        target: /usr/local/bin/ignition/data
+
+volumes:
+  controller-volume:
+  Agent-volume:

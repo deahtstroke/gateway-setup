@@ -1,0 +1,32 @@
+services:
+  master:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "master"]
+    ports:
+      - "9043:8043"
+      - "9088:8088"
+      - "62543:62541"
+    volumes:
+      - type: volume
+        source: master-volume
+        target: /usr/local/bin/ignition/data
+
+  backup:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9089", "-s", "9044", "-n", "backup"]
+    ports:
+      - "9044:8043"
+      - "9089:8088"
+      - "62544:62541"
+    volumes:
+      - type: volume
+        source: backup-volume
+        target: /usr/local/bin/ignition/data
+
+volumes:
+  master-volume:
+  backup-volume:

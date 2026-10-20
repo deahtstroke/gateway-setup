@@ -1,0 +1,21 @@
+services:
+  generic_gateway:
+    build:
+      context: .
+      args:
+        - IGNITION_VERSION=${IGNITION_VERSION:-latest} 
+    user: root
+    cap_add:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+        restart: false
+      mssql:
+        condition: service_healthy
+        restart: false
+      mysql:
+        condition: service_healthy
+        restart: false
+    networks:
+      - ignition_network

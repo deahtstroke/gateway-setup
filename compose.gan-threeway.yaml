@@ -1,0 +1,64 @@
+services:
+  gateway-a:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "gateway-a"]
+    ports:
+      - "9043:9043"
+      - "9088:8088"
+      - "62543:62541"
+    environment:
+      EAM_SETUP_INSTALLSELECTION: Controller
+      GATEWAY_NETWORK_1_HOST: gateway-b 
+      GATEWAY_NETWORK_2_HOST: gateway-c 
+      GATEWAY_NETWORK_1_PORT: 8088
+      GATEWAY_NETWORK_2_PORT: 8088
+      GATEWAY_NETWORK_1_ENABLESSL: false 
+      GATEWAY_NETWORK_2_ENABLESSL: false 
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: gatewayA-volume
+        target: /usr/local/bin/ignition/data
+  gateway-b:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "gateway-b"]
+    ports:
+      - "9044:9043"
+      - "9089:8088"
+      - "62544:62541"
+    environment:
+      EAM_SETUP_INSTALLSELECTION: Agent
+      EAM_AGENT_CONTROLLERSERVERNAME: gateway-a
+    volumes:
+      - type: volume
+        source: gatewayB-volume # Need to put it back to gateway-volume
+        target: /usr/local/bin/ignition/data
+
+  gateway-c:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9090", "-s", "9043", "-n", "gateway-c"]
+    ports:
+      - "9045:9043"
+      - "9090:8088"
+      - "62545:62541"
+    environment:
+      EAM_SETUP_INSTALLSELECTION: Agent
+      EAM_AGENT_CONTROLLERSERVERNAME: gateway-a
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: gatewayC-volume # Need to put it back to gateway-volume
+        target: /usr/local/bin/ignition/data
+
+volumes:
+  gatewayA-volume:
+  gatewayB-volume:
+  gatewayC-volume:

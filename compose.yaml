@@ -1,3 +1,15 @@
+# This is the root compose configuration which should be ALWAYS
+# called whenever you're building a compose application for Ignition
+# and it should always be the first compose file referenced when using
+#
+# `docker compose up -f compose.yaml ...`
+#
+# Right now the services included in this base compose file are:
+# - Postgres
+# - SQL Server
+# - MySQL
+# - Dremio
+# - Mosquitto
 services:
   # Default user is 'postgres'
   postgres:
@@ -56,10 +68,6 @@ services:
       - "1883:1883"
     networks:
       - ignition_network
-    volumes:
-      - type: volume
-        source: mosquitto-volume
-        target: /mosquitto/data
 
   dremio:
     image: dremio/dremio-oss:25.2
@@ -70,86 +78,7 @@ services:
       - 32010:32010
       - 31010:31010
 
-  master:
-    # Default to 8.1 if IGNITION_VERSION is not specified
-    image: inductiveautomation/ignition:8.3.8
-    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "master"]
-    ports:
-      - "9043:8043"
-      - "9088:8088"
-      - "62543:62541"
-    user: root
-    # This will bite me in the ass one day
-    cap_add:
-      - ALL
-    depends_on:
-      postgres:
-        condition: service_healthy
-        restart: false
-      mssql:
-        condition: service_healthy
-        restart: false
-      mysql:
-        condition: service_healthy
-        restart: false
-    environment:
-      GATEWAY_ADMIN_USERNAME: ad
-      GATEWAY_ADMIN_PASSWORD: p
-      IGNITION_EDITION: standard
-      DISABLE_QUICKSTART: true
-      ACCEPT_IGNITION_EULA: "Y"
-      TZ: America/Los_Angeles
-      ACCEPT_EULA: "Y"
-    networks:
-      - ignition_network
-    volumes:
-      - type: volume
-        source: gateway-volume-1 # Need to put it back to gateway-volume
-        target: /usr/local/bin/ignition/data
-
-  backup:
-    # Default to 8.1 if IGNITION_VERSION is not specified
-    image: inductiveautomation/ignition:8.3.9
-    command: ["-a", "localhost", "-h", "9089", "-s", "9043", "-n", "backup"]
-    ports:
-      - "9044:9043"
-      - "9089:8088"
-      - "62544:62541"
-    user: root
-    # This will bite me in the ass one day
-    cap_add:
-      - ALL
-    depends_on:
-      postgres:
-        condition: service_healthy
-        restart: false
-      mssql:
-        condition: service_healthy
-        restart: false
-      mysql:
-        condition: service_healthy
-        restart: false
-    environment:
-      GATEWAY_ADMIN_USERNAME: ad
-      GATEWAY_ADMIN_PASSWORD: p
-      IGNITION_EDITION: standard
-      DISABLE_QUICKSTART: true
-      ACCEPT_IGNITION_EULA: "Y"
-      TZ: America/Los_Angeles
-      ACCEPT_EULA: "Y"
-    networks:
-      - ignition_network
-    volumes:
-      - type: volume
-        source: gateway-volume-2 # Need to put it back to gateway-volume
-        target: /usr/local/bin/ignition/data
-
 networks:
   ignition_network:
     attachable: true
     driver: bridge
-
-volumes:
-  gateway-volume-1:
-  gateway-volume-2:
-  mosquitto-volume:
