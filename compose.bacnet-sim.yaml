@@ -1,0 +1,8 @@
+services:
+  bacnet-sim:
+    networks:
+      - ignition_network
+    command: >
+      --instance 1234
+      --name BACnet-simulator
+      --script /example-scripts/device-service-example.lua

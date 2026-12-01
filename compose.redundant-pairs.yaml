@@ -4,6 +4,8 @@ services:
       file: templates.yaml
       service: generic_gateway
     command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "master"]
+    networks:
+      - ignition_network
     ports:
       - "9043:8043"
       - "9088:8088"
@@ -18,6 +20,8 @@ services:
       file: templates.yaml
       service: generic_gateway
     command: ["-a", "localhost", "-h", "9089", "-s", "9044", "-n", "backup"]
+    networks:
+      - ignition_network
     ports:
       - "9044:8043"
       - "9089:8088"

@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        - IGNITION_VERSION=${IGNITION_VERSION:-latest} 
+        - IGNITION_VERSION=${IGNITION_VERSION:-latest}
     user: root
     cap_add:
       - ALL

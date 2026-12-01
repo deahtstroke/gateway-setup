@@ -1,0 +1,23 @@
+services:
+  gateway:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "gateway"]
+    ports:
+      - "9043:8043"
+      - "9088:8088"
+      - "9012:9012"
+      - "62543:62541"
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: central-volume 
+        target: /usr/local/bin/ignition/data
+      - type: bind
+        source: ./nginx.conf
+        target: /etc/nginx/nginx.conf
+
+volumes:
+  central-volume:

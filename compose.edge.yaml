@@ -1,0 +1,37 @@
+services:
+  central:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "central"]
+    ports:
+      - "9043:8043"
+      - "9088:8088"
+      - "62543:62541"
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: central-volume
+        target: /usr/local/bin/ignition/data
+  edge:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9089", "-s", "9044", -n, "edge"]
+    environment:
+      IGNITION_EDITION: "edge"
+    ports:
+      - "9044:8043"
+      - "9089:8088"
+      - "62544:62541"
+    networks:
+      - ignition_network
+    volumes:
+      - type: volume
+        source: edge-volume
+        target: /usrs/local/bin/ignition/data
+
+volumes:
+  central-volume:
+  edge-volume:

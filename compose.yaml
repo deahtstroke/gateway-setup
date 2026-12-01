@@ -62,6 +62,17 @@ services:
       retries: 5
       start_period: 10s 
 
+  mariadb:
+    image: mariadb:latest
+    environment:
+      MARIADB_USER: mariadb
+      MARIADB_DATABASE: test
+      MARIADB_ROOT_PASSWORD: password
+    ports:
+      - "3307:3306"
+    networks:
+      - ignition_network
+
   mosquitto:
     image: eclipse-mosquitto:latest
     ports:

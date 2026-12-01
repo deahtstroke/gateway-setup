@@ -15,6 +15,13 @@ ENV DISABLE_QUICKSTART=true
 ENV ACCEPT_IGNITION_EULA="Y"
 ENV TZ=America/Los_Angeles
 
+USER root
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y nginx && \
+    apt-get install -y nginx libnginx-mod-stream && \
+    rm -rf /var/lib/apt/lists/*
+
 # General GAN settings
 ENV GATEWAY_NETWORK_REQUIRESSL=false
 ENV GATEWAY_NETWORK_REQUIRETWOWAYAUTH=false
