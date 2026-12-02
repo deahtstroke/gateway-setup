@@ -1,5 +1,6 @@
 services:
   bacnet-sim:
+    image: iotechsys/bacnet-sim:2.0
     networks:
       - ignition_network
     command: >

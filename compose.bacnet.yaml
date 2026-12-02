@@ -1,0 +1,20 @@
+services:
+  gw:
+    image: inductiveautomation/ignition:8.1.44
+    networks:
+      - ignition_network
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "master"]
+    ports:
+      - "9043:8043"
+      - "9088:8088"
+  bacnet-sim:
+    image: iotechsys/bacnet-sim:2.0
+    networks:
+      - ignition_network
+    command: >
+      --instance 1234
+      --name BACnet-simulator
+      --script /example-scripts/device-service-example.lua
+
+networks:
+  ignition_network:

@@ -5,6 +5,7 @@
 ARG IGNITION_EDITION=standard
 ARG IGNITION_VERSION=latest
 
+# FROM containers.ia.local/development/ignition:main
 FROM inductiveautomation/ignition:${IGNITION_VERSION}
 
 # Standard env variables
