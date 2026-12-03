@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"ephemeral-gw/cmd"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -21,19 +22,8 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGKILL)
 	defer cancel()
 
-	res, err := cli.ImagePull(ctx, "inductiveautomation/ignition:8.3.10", client.ImagePullOptions{})
-	if err != nil {
-		slog.Error("failed to pull Ignition's image", "error", err)
-		os.Exit(1)
-	}
-
-	// go func() {
-	// 	for msg, err := range res.JSONMessages(ctx) {
-	// 	}
-	// }()
-	//
-	if err := res.Wait(ctx); err != nil {
-		slog.Error("error while waiting for image to pull", "error", err)
+	if err := cmd.NewRootCommand(cli).ExecuteContext(ctx); err != nil {
+		slog.Error("failed to execute command", "error", err)
 		os.Exit(1)
 	}
 }
