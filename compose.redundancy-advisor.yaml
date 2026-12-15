@@ -1,0 +1,45 @@
+services:
+  master:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "master"]
+    networks:
+      ignition_network:
+        gw_priority: 1
+      master_to_advisor:
+        gw_priority: 100
+    ports:
+      - "9043:8043"
+      - "9088:8088"
+
+  backup:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9089", "-s", "9044", "-n", "backup"]
+    networks:
+      ignition_network:
+        gw_priority: 1
+      backup_to_advisor:
+        gw_priority: 100 # Use this network as the gateway since it shouldn't be closed
+    ports:
+      - "9044:8043"
+      - "9089:8088"
+
+  advisor:
+    extends:
+      file: templates.yaml
+      service: generic_gateway
+    command: ["-a", "localhost", "-h", "9090", "-s", "9045", "-n", "advisor"]
+    networks: 
+      - ignition_network
+      - master_to_advisor
+      - backup_to_advisor
+    ports:
+      - "9045:8043"
+      - "9090:8088"
+
+networks:
+  master_to_advisor:
+  backup_to_advisor:

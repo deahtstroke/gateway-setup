@@ -26,9 +26,9 @@ services:
     extends:
       file: templates.yaml
       service: generic_gateway
-    command: ["-a", "localhost", "-h", "9088", "-s", "9043", "-n", "gateway-b"]
+    command: ["-a", "localhost", "-h", "9089", "-s", "9044", "-n", "gateway-b"]
     ports:
-      - "9044:9043"
+      - "9044:8043"
       - "9089:8088"
       - "62544:62541"
     environment:
@@ -43,9 +43,9 @@ services:
     extends:
       file: templates.yaml
       service: generic_gateway
-    command: ["-a", "localhost", "-h", "9090", "-s", "9043", "-n", "gateway-c"]
+    command: ["-a", "localhost", "-h", "9090", "-s", "9045", "-n", "gateway-c"]
     ports:
-      - "9045:9043"
+      - "9045:8043"
       - "9090:8088"
       - "62545:62541"
     environment:
